@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTodos } from '../hooks/useTodos';
 import { IoAdd } from 'react-icons/io5';
+import { MintSelect, MintCalendar } from '../mint-ui';
 
 const TodoInput = () => {
     const { addTodo } = useTodos();
@@ -41,32 +42,37 @@ const TodoInput = () => {
 
                 {isExpanded && (
                     <div className="mt-4 px-4 pb-2 flex flex-wrap gap-4 animate-fade-in border-t border-gray-100 dark:border-gray-800 pt-4">
-                        <select
+                        <MintSelect
+                            name="priority"
                             value={priority}
                             onChange={(e) => setPriority(e.target.value)}
-                            className="bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm px-3 py-1.5 focus:ring-2 focus:ring-primary-500/50 dark:text-gray-200"
-                        >
-                            <option value="Low">Low Priority</option>
-                            <option value="Medium">Medium Priority</option>
-                            <option value="High">High Priority</option>
-                        </select>
+                            options={[
+                                { value: 'Low', label: 'Low Priority' },
+                                { value: 'Medium', label: 'Medium Priority' },
+                                { value: 'High', label: 'High Priority' },
+                            ]}
+                            compact
+                            className="todo-inline-select"
+                            ariaLabel="Priority"
+                        />
 
-                        <select
+                        <MintSelect
+                            name="category"
                             value={category}
                             onChange={(e) => setCategory(e.target.value)}
-                            className="bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm px-3 py-1.5 focus:ring-2 focus:ring-primary-500/50 dark:text-gray-200"
-                        >
-                            <option value="Personal">Personal</option>
-                            <option value="Work">Work</option>
-                            <option value="Shopping">Shopping</option>
-                            <option value="Fitness">Fitness</option>
-                        </select>
+                            options={['Personal', 'Work', 'Shopping', 'Fitness']}
+                            compact
+                            className="todo-inline-select"
+                            ariaLabel="Category"
+                        />
 
-                        <input
-                            type="date"
+                        <MintCalendar
+                            name="dueDate"
                             value={dueDate}
                             onChange={(e) => setDueDate(e.target.value)}
-                            className="bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-sm px-3 py-1.5 focus:ring-2 focus:ring-primary-500/50 dark:text-gray-200"
+                            placeholder="Due date"
+                            className="todo-inline-calendar"
+                            ariaLabel="Due date"
                         />
                     </div>
                 )}

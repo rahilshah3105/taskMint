@@ -2,10 +2,12 @@ import React from 'react';
 import { useTodos } from '../hooks/useTodos';
 import clsx from 'clsx';
 import { IoSearch } from "react-icons/io5";
-import { FaDownload, FaUpload, FaTrashAlt, FaSortAmountDown } from 'react-icons/fa';
+import { FaDownload, FaUpload, FaTrashAlt, FaSortAmountDown, FaShareAlt } from 'react-icons/fa';
 import { v4 as uuidv4 } from 'uuid';
+import { MintSelect } from '../mint-ui';
+import ShareDialog from './ShareDialog';
 
-const TodoFilters = () => {
+const TodoFilters = ({ isShareOpen, onShareOpen, onShareClose }) => {
     const {
         filter,
         setFilter,
@@ -92,7 +94,7 @@ const TodoFilters = () => {
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search items..."
+                        placeholder="Search tasks & subtasks..."
                         className="pl-10 pr-4 py-2 rounded-xl bg-gray-200 dark:bg-slate-700 border-none focus:ring-2 focus:ring-emerald-500/50 w-full md:w-64 text-sm text-gray-700 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400"
                     />
                 </div>
@@ -104,19 +106,40 @@ const TodoFilters = () => {
                 <div className="flex items-center gap-2 text-sm text-gray-650 dark:text-gray-400">
                     <FaSortAmountDown className="text-gray-500" />
                     <span className="font-medium">Sort by:</span>
-                    <select
+                    <MintSelect
+                        name="sortBy"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        className="bg-gray-100 dark:bg-slate-700 border-none rounded-lg text-xs font-semibold px-2.5 py-1.5 focus:ring-1 focus:ring-emerald-500 text-gray-700 dark:text-gray-200"
-                    >
-                        <option value="created">Date Created</option>
-                        <option value="dueDate">Due Date</option>
-                        <option value="priority">Priority</option>
-                    </select>
+                        options={[
+                            { value: 'created', label: 'Date Created' },
+                            { value: 'dueDate', label: 'Due Date' },
+                            { value: 'priority', label: 'Priority' },
+                            { value: 'custom', label: 'Custom order' },
+                        ]}
+                        compact
+                        className="todo-sort-select"
+                        ariaLabel="Sort tasks"
+                    />
+                    {sortBy === 'custom' && (
+                        <span className="hidden sm:inline text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            Drag tasks to reorder
+                        </span>
+                    )}
                 </div>
 
                 {/* Import/Export + Clear Completed buttons */}
                 <div className="flex flex-wrap items-center gap-2">
+                    {/* Share */}
+                    <button
+                        onClick={onShareOpen}
+                        disabled={todos.length === 0}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-semibold text-white rounded-lg transition-colors"
+                        title="Share this task list"
+                    >
+                        <FaShareAlt size={11} />
+                        <span>Share</span>
+                    </button>
+
                     {/* Export */}
                     <button
                         onClick={handleExport}
@@ -159,6 +182,12 @@ const TodoFilters = () => {
                     )}
                 </div>
             </div>
+
+            <ShareDialog
+                isOpen={isShareOpen}
+                onClose={onShareClose}
+                todos={todos}
+            />
         </div>
     );
 };

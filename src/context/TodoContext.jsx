@@ -4,6 +4,18 @@ import confetti from 'canvas-confetti';
 
 export const TodoContext = createContext();
 
+const SORT_VALUES = new Set(['created', 'dueDate', 'priority', 'custom']);
+const SORT_STORAGE_KEY = 'taskmint-sortBy';
+
+function readSavedSort() {
+    try {
+        const saved = localStorage.getItem(SORT_STORAGE_KEY);
+        return SORT_VALUES.has(saved) ? saved : 'created';
+    } catch {
+        return 'created';
+    }
+}
+
 export const TodoProvider = ({ children }) => {
     const [todos, setTodos] = useState(() => {
         const saved = localStorage.getItem('todos');
@@ -27,11 +39,15 @@ export const TodoProvider = ({ children }) => {
     });
     const [query, setQuery] = useState('');
     const [filter, setFilter] = useState('all'); // all, active, completed
-    const [sortBy, setSortBy] = useState('created'); // created, dueDate, priority
+    const [sortBy, setSortBy] = useState(readSavedSort); // created, dueDate, priority, custom
 
     useEffect(() => {
         localStorage.setItem('todos', JSON.stringify(todos));
     }, [todos]);
+
+    useEffect(() => {
+        localStorage.setItem(SORT_STORAGE_KEY, sortBy);
+    }, [sortBy]);
 
     const addTodo = (text, priority = 'Medium', category = 'Personal', dueDate = '') => {
         const newTodo = {
@@ -95,6 +111,23 @@ export const TodoProvider = ({ children }) => {
         );
     };
 
+    const editSubtask = (todoId, subtaskId, text) => {
+        const cleanText = String(text || '').trim();
+        if (!cleanText) return;
+        setTodos((prev) =>
+            prev.map((todo) =>
+                todo.id === todoId
+                    ? {
+                          ...todo,
+                          subtasks: (todo.subtasks || []).map((sub) =>
+                              sub.id === subtaskId ? { ...sub, text: cleanText } : sub
+                          ),
+                      }
+                    : todo
+            )
+        );
+    };
+
     const toggleSubtask = (todoId, subtaskId) => {
         setTodos((prev) =>
             prev.map((todo) =>
@@ -123,36 +156,112 @@ export const TodoProvider = ({ children }) => {
         );
     };
 
+    const reorderSubtasks = (todoId, sourceId, targetId) => {
+        if (!todoId || !sourceId || !targetId || sourceId === targetId) return;
+        setTodos((prev) =>
+            prev.map((todo) => {
+                if (todo.id !== todoId) return todo;
+                const subtasks = todo.subtasks || [];
+                const from = subtasks.findIndex((sub) => sub.id === sourceId);
+                const to = subtasks.findIndex((sub) => sub.id === targetId);
+                if (from < 0 || to < 0 || from === to) return todo;
+                const next = [...subtasks];
+                const [moved] = next.splice(from, 1);
+                next.splice(to, 0, moved);
+                return { ...todo, subtasks: next };
+            })
+        );
+    };
+
+    const moveSubtaskBy = (todoId, subtaskId, offset, orderedIds = []) => {
+        const ids = orderedIds.length
+            ? orderedIds
+            : (todos.find((todo) => todo.id === todoId)?.subtasks || []).map((sub) => sub.id);
+        const index = ids.indexOf(subtaskId);
+        const targetId = ids[index + offset];
+        if (targetId) reorderSubtasks(todoId, subtaskId, targetId);
+    };
+
     const clearCompletedTodos = () => {
         setTodos((prev) => prev.filter((todo) => !todo.isCompleted));
     };
 
-    const filteredTodos = todos.filter((todo) => {
-        const todoText = todo.text || ""; // Safety check
-        const matchesQuery = todoText.toLowerCase().includes(query.toLowerCase());
-        const matchesFilter =
-            filter === 'all'
-                ? true
-                : filter === 'active'
-                    ? !todo.isCompleted
-                    : todo.isCompleted;
-        return matchesQuery && matchesFilter;
-    });
+    const reorderTodos = (sourceId, targetId, visibleIds = []) => {
+        if (!sourceId || !targetId || sourceId === targetId) return;
+        setSortBy('custom');
+        setTodos((prev) => {
+            const visible = visibleIds.length
+                ? visibleIds.filter((id) => prev.some((todo) => todo.id === id))
+                : prev.map((todo) => todo.id);
+            const from = visible.indexOf(sourceId);
+            const to = visible.indexOf(targetId);
+            if (from < 0 || to < 0 || from === to) return prev;
+
+            const nextVisible = [...visible];
+            const [moved] = nextVisible.splice(from, 1);
+            nextVisible.splice(to, 0, moved);
+
+            const byId = new Map(prev.map((todo) => [todo.id, todo]));
+            const reorderedVisible = nextVisible.map((id) => byId.get(id)).filter(Boolean);
+            const visibleSet = new Set(visible);
+            let cursor = 0;
+            return prev.map((todo) =>
+                visibleSet.has(todo.id) ? reorderedVisible[cursor++] : todo
+            );
+        });
+    };
+
+    const moveTodoBy = (id, offset, visibleIds = []) => {
+        const visible = visibleIds.length ? visibleIds : todos.map((todo) => todo.id);
+        const index = visible.indexOf(id);
+        const targetId = visible[index + offset];
+        if (targetId) reorderTodos(id, targetId, visible);
+    };
+
+    const normalizedQuery = query.trim().toLowerCase();
+
+    const filteredTodos = todos
+        .filter((todo) => {
+            const todoText = (todo.text || "").toLowerCase();
+            const subtasks = todo.subtasks || [];
+            const matchesQuery =
+                !normalizedQuery ||
+                todoText.includes(normalizedQuery) ||
+                subtasks.some((sub) => (sub.text || "").toLowerCase().includes(normalizedQuery));
+            const matchesFilter =
+                filter === 'all'
+                    ? true
+                    : filter === 'active'
+                        ? !todo.isCompleted
+                        : todo.isCompleted;
+            return matchesQuery && matchesFilter;
+        })
+        .map((todo) => {
+            if (!normalizedQuery || (todo.text || "").toLowerCase().includes(normalizedQuery)) {
+                return todo;
+            }
+            const matchedSubtaskIds = (todo.subtasks || [])
+                .filter((sub) => (sub.text || "").toLowerCase().includes(normalizedQuery))
+                .map((sub) => sub.id);
+            return { ...todo, matchedSubtaskIds };
+        });
 
     const priorityWeights = { High: 3, Medium: 2, Low: 1 };
 
-    const sortedTodos = [...filteredTodos].sort((a, b) => {
-        if (sortBy === 'dueDate') {
-            if (!a.dueDate) return 1;
-            if (!b.dueDate) return -1;
-            return new Date(a.dueDate) - new Date(b.dueDate);
-        }
-        if (sortBy === 'priority') {
-            return priorityWeights[b.priority] - priorityWeights[a.priority];
-        }
-        // default 'created'
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-    });
+    const sortedTodos = sortBy === 'custom'
+        ? filteredTodos
+        : [...filteredTodos].sort((a, b) => {
+            if (sortBy === 'dueDate') {
+                if (!a.dueDate) return 1;
+                if (!b.dueDate) return -1;
+                return new Date(a.dueDate) - new Date(b.dueDate);
+            }
+            if (sortBy === 'priority') {
+                return priorityWeights[b.priority] - priorityWeights[a.priority];
+            }
+            // default 'created'
+            return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        });
 
     const stats = {
         total: todos.length,
@@ -176,9 +285,14 @@ export const TodoProvider = ({ children }) => {
                 toggleTodo,
                 editTodo,
                 addSubtask,
+                editSubtask,
                 toggleSubtask,
                 deleteSubtask,
+                reorderSubtasks,
+                moveSubtaskBy,
                 clearCompletedTodos,
+                reorderTodos,
+                moveTodoBy,
                 stats,
                 setTodos
             }}

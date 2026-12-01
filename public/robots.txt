@@ -1,6 +1,4 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
 
-# Sitemap Location
 Sitemap: https://taskmint-tools.vercel.app/sitemap.xml

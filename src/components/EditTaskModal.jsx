@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaTimes, FaSave, FaHeading, FaTags, FaCalendarAlt, FaExclamationTriangle } from 'react-icons/fa';
+import { MintSelect, MintCalendar } from '../mint-ui';
 
 export default function EditTaskModal({ todo, isOpen, onClose, onSave }) {
   const [text, setText] = useState('');
@@ -70,15 +71,15 @@ export default function EditTaskModal({ todo, isOpen, onClose, onSave }) {
                 <FaExclamationTriangle size={12} className="text-primary-500" />
                 Priority
               </label>
-              <select
+              <MintSelect
+                name="priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 text-sm"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-              </select>
+                options={['Low', 'Medium', 'High']}
+                fullWidth
+                className="edit-task-select"
+                ariaLabel="Priority"
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -86,16 +87,15 @@ export default function EditTaskModal({ todo, isOpen, onClose, onSave }) {
                 <FaTags size={12} className="text-primary-500" />
                 Category
               </label>
-              <select
+              <MintSelect
+                name="category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 text-sm"
-              >
-                <option value="Personal">Personal</option>
-                <option value="Work">Work</option>
-                <option value="Shopping">Shopping</option>
-                <option value="Fitness">Fitness</option>
-              </select>
+                options={['Personal', 'Work', 'Shopping', 'Fitness']}
+                fullWidth
+                className="edit-task-select"
+                ariaLabel="Category"
+              />
             </div>
           </div>
 
@@ -105,11 +105,14 @@ export default function EditTaskModal({ todo, isOpen, onClose, onSave }) {
               <FaCalendarAlt size={12} className="text-primary-500" />
               Due Date
             </label>
-            <input
-              type="date"
+            <MintCalendar
+              name="dueDate"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 text-sm"
+              placeholder="No due date"
+              fullWidth
+              className="edit-task-calendar"
+              ariaLabel="Due date"
             />
           </div>
 

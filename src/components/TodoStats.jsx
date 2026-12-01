@@ -5,28 +5,30 @@ const TodoStats = () => {
     const { stats } = useTodos();
     const percentage = stats.total === 0 ? 0 : Math.round((stats.completed / stats.total) * 100);
 
+    const items = [
+        { label: 'Total tasks', value: stats.total, tone: 'default' },
+        { label: 'Active tasks', value: stats.active, tone: 'violet' },
+        { label: 'Completed', value: `${percentage}%`, tone: 'success' },
+    ];
+
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div className="bg-sky-500 dark:bg-primary-600 text-white p-6 rounded-2xl shadow-lg shadow-sky-500/20 dark:shadow-primary-500/20 transform hover:-translate-y-1 transition-transform duration-300">
-                <h3 className="text-2xl font-bold mb-1">{stats.total}</h3>
-                <p className="text-sky-100 font-medium">Total Tasks</p>
-            </div>
-
-            <div className="bg-purple-500 dark:bg-purple-600 text-white p-6 rounded-2xl shadow-lg shadow-purple-500/20 transform hover:-translate-y-1 transition-transform duration-300">
-                <h3 className="text-2xl font-bold mb-1">{stats.active}</h3>
-                <p className="text-purple-100 font-medium">Active Tasks</p>
-            </div>
-
-            <div className="bg-pink-500 text-white p-6 rounded-2xl shadow-lg shadow-pink-500/20 transform hover:-translate-y-1 transition-transform duration-300 relative overflow-hidden">
-                <div className="relative z-10">
-                    <h3 className="text-2xl font-bold mb-1">{percentage}%</h3>
-                    <p className="text-pink-100 font-medium">Completed</p>
-                </div>
+        <div className="mint-grid mint-grid-3" style={{ marginBottom: 24 }}>
+            {items.map((item) => (
                 <div
-                    className="absolute bottom-0 left-0 h-1 bg-white/30 transition-all duration-1000"
-                    style={{ width: `${percentage}%` }}
-                />
-            </div>
+                    key={item.label}
+                    className="mint-stat"
+                    style={
+                        item.tone === 'violet'
+                            ? { borderColor: 'rgba(139, 92, 246, 0.35)', background: 'var(--mint-accent-2-soft)' }
+                            : item.tone === 'success'
+                                ? { borderColor: 'rgba(16, 185, 129, 0.35)', background: 'rgba(16, 185, 129, 0.08)' }
+                                : undefined
+                    }
+                >
+                    <div className="mint-stat-value">{item.value}</div>
+                    <div className="mint-stat-label">{item.label}</div>
+                </div>
+            ))}
         </div>
     );
 };

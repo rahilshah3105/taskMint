@@ -1,10 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTodos } from '../hooks/useTodos';
 import TodoItem from './TodoItem';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 
 const TodoList = ({ onEdit }) => {
-    const { filteredTodos } = useTodos();
+    const { filteredTodos, reorderTodos, moveTodoBy } = useTodos();
+    const [draggedId, setDraggedId] = useState(null);
+    const [dropTargetId, setDropTargetId] = useState(null);
+    const visibleIds = filteredTodos.map((todo) => todo.id);
+
+    const resetDrag = () => {
+        setDraggedId(null);
+        setDropTargetId(null);
+    };
+
+    const handleDrop = (sourceId, targetId) => {
+        const fromId = sourceId || draggedId;
+        if (fromId && fromId !== targetId) {
+            reorderTodos(fromId, targetId, visibleIds);
+        }
+        resetDrag();
+    };
 
     if (filteredTodos.length === 0) {
         return (
@@ -24,7 +40,19 @@ const TodoList = ({ onEdit }) => {
         <div className="space-y-2">
             <AnimatePresence mode='popLayout'>
                 {filteredTodos.map((todo) => (
-                    <TodoItem key={todo.id} todo={todo} onEdit={onEdit} />
+                    <TodoItem
+                        key={todo.id}
+                        todo={todo}
+                        onEdit={onEdit}
+                        isDragging={draggedId === todo.id}
+                        isDropTarget={dropTargetId === todo.id && draggedId !== todo.id}
+                        onDragStart={(id) => setDraggedId(id)}
+                        onDragOver={(id) => setDropTargetId(id)}
+                        onDragLeave={(id) => setDropTargetId((current) => (current === id ? null : current))}
+                        onDrop={handleDrop}
+                        onDragEnd={resetDrag}
+                        onMove={(id, offset) => moveTodoBy(id, offset, visibleIds)}
+                    />
                 ))}
             </AnimatePresence>
         </div>

@@ -62,3 +62,19 @@
     @apply focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-all duration-200;
   }
 }
+
+/* TaskMint inline controls: keep the compact, borderless look of the old fields */
+.todo-inline-select,
+.todo-sort-select,
+.edit-task-select,
+.edit-task-calendar {
+  --mint-control-radius: 10px;
+}
+
+.todo-inline-select .mint-select-control__trigger,
+.todo-sort-select .mint-select-control__trigger,
+.edit-task-select .mint-select-control__trigger,
+.todo-inline-calendar .mint-calendar-control__trigger,
+.edit-task-calendar .mint-calendar-control__trigger {
+  --mint-control-border: transparent;
+}
