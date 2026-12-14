@@ -10,7 +10,7 @@ import {
   MintFooter,
   AdSlot,
   SponsorCard,
-  DonateCard,
+  // DonateCard, // Donate section temporarily disabled
   ToolGuide,
   CookieConsent,
   MINT_CONFIG,
@@ -163,13 +163,13 @@ function MainLayout() {
         </div>
 
         <section className="mint-container" style={{ paddingBottom: 26 }}>
-          <div className="mint-grid mint-grid-2">
+          <div className="mint-grid">
             <SponsorCard
               title="Reach organised developers"
               description="TaskMint is used by people planning real work. A productivity, hosting or developer-tool sponsor fits naturally beside the list."
               cta="Ask about placement"
             />
-            <DonateCard />
+            {/* <DonateCard /> — donate section temporarily disabled */}
           </div>
         </section>
 
