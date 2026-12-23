@@ -145,6 +145,7 @@ function MainLayout() {
       />
 
       <main className="mint-main" id="main">
+        {/* Top AdSlot temporarily disabled
         <section className="mint-container" style={{ paddingTop: 22 }}>
           <AdSlot
             client={import.meta.env.VITE_ADSENSE_CLIENT_ID}
@@ -152,8 +153,9 @@ function MainLayout() {
             minHeight={90}
           />
         </section>
+        */}
 
-        <div className="mint-container" style={{ paddingBottom: 10 }}>
+        <div className="mint-container" style={{ paddingTop: 22, paddingBottom: 10 }}>
           {route === '/' && <Main />}
           {route === '/apps' && (
             <div className="mint-card" style={{ marginBottom: 28 }}>
@@ -162,6 +164,7 @@ function MainLayout() {
           )}
         </div>
 
+        {/* SponsorCard & DonateCard temporarily disabled
         <section className="mint-container" style={{ paddingBottom: 26 }}>
           <div className="mint-grid">
             <SponsorCard
@@ -169,9 +172,10 @@ function MainLayout() {
               description="TaskMint is used by people planning real work. A productivity, hosting or developer-tool sponsor fits naturally beside the list."
               cta="Ask about placement"
             />
-            {/* <DonateCard /> — donate section temporarily disabled */}
+            <DonateCard />
           </div>
         </section>
+        */}
 
         {route === '/guide' && (
           <ToolGuide
@@ -189,6 +193,7 @@ function MainLayout() {
           />
         )}
 
+        {/* Bottom AdSlot temporarily disabled
         <section className="mint-container" style={{ paddingBottom: 28 }}>
           <AdSlot
             client={import.meta.env.VITE_ADSENSE_CLIENT_ID}
@@ -196,6 +201,7 @@ function MainLayout() {
             minHeight={90}
           />
         </section>
+        */}
       </main>
 
       <MintFooter
